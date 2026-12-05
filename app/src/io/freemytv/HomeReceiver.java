@@ -19,8 +19,13 @@ public class HomeReceiver extends BroadcastReceiver {
             HomeMode.verify(context);   // app updated: complete Free My TV mode if something is missing
             HomeMode.ensureRemoteService(context, 3_000);
             Updates.schedule(context);
-            later(() -> Updates.cleanUp(context));
-            later(() -> AtelReminder.restore(context));
+            later(() -> {   // one hold per notice: a second goAsync() returns null, and finishing it crashed
+                try {
+                    Updates.cleanUp(context);
+                } finally {
+                    AtelReminder.restore(context);   // atel: the next appointment's reminder
+                }
+            });
         } else if (Updates.ACTION.equals(action)) {
             later(() -> Updates.status(context, intent));
         } else if (AtelReminder.ACTION.equals(action)) {
