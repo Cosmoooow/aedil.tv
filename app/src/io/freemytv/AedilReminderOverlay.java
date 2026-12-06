@@ -19,13 +19,13 @@ import android.view.View;
 import android.view.WindowManager;
 
 /**
- * atel (this fork): an appointment's reminder over whatever is on screen (a film, a series), top right, without
+ * aedil (this fork): an appointment's reminder over whatever is on screen (a film, a series), top right, without
  * pausing it: smoked glass like the home screen's at night, the amber dot, "Reminder", the hour and the title, then
  * "in 30 min · the place". It takes no key and no touch (the app in front keeps the remote) and goes away by itself
  * after 15 s. A foreground service in a process of its own (:reminder), as the sleep timer's pill is: everything it
  * shows comes in its Intent.
  */
-public class AtelReminderOverlay extends Service {
+public class AedilReminderOverlay extends Service {
     private static final long SHOW_MS = 15_000, FADE_MS = 400;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Card card;
@@ -43,9 +43,9 @@ public class AtelReminderOverlay extends Service {
         Ui.init(this);   // its own process: the app's font and catalogue aren't loaded here yet
         Ui.applyLanguage();
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel("atel-reminder", Ui.tr("atel|Reminder"), NotificationManager.IMPORTANCE_MIN));
-        startForeground(2, new Notification.Builder(this, "atel-reminder").setSmallIcon(R.drawable.icon)
-                .setContentTitle(Ui.tr("atel|Reminder")).build());
+        nm.createNotificationChannel(new NotificationChannel("aedil-reminder", Ui.tr("aedil|Reminder"), NotificationManager.IMPORTANCE_MIN));
+        startForeground(2, new Notification.Builder(this, "aedil-reminder").setSmallIcon(R.drawable.icon)
+                .setContentTitle(Ui.tr("aedil|Reminder")).build());
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
@@ -82,7 +82,7 @@ public class AtelReminderOverlay extends Service {
     /** "in 30 min · Parc de la Tête d'Or", "now" once it has started. */
     private static String when(long start, String place) {
         long left = start - System.currentTimeMillis();
-        String w = left <= 0 ? Ui.tr("atel|now") : Ui.trf("atel|in {time}", "time", Atel.duration(left));
+        String w = left <= 0 ? Ui.tr("aedil|now") : Ui.trf("aedil|in {time}", "time", Aedil.duration(left));
         return place.isEmpty() ? w : w + " · " + place;
     }
 
@@ -123,7 +123,7 @@ public class AtelReminderOverlay extends Service {
             hour = Ui.text(Ui.semibold, 40 * k, 0xFFF2C46D);
             name = Ui.text(Ui.medium, 40 * k, 0xFFFFFFFF);
             sub = Ui.text(Ui.regular, 28 * k, 0xADFFFFFF);
-            labelText = Ui.tr("atel|Reminder");
+            labelText = Ui.tr("aedil|Reminder");
             this.hourText = hourText;
             float maxText = 700 * k;
             nameText = TextUtils.ellipsize(title, new android.text.TextPaint(name), maxText, TextUtils.TruncateAt.END).toString();

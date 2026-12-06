@@ -28,15 +28,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * atel (this fork): today's agenda and reminders from the atel home server's read-only device API
- * (`GET <atel_server>/device/v1/agenda?days=7`, atel/API-APPAREILS.md), for the "Aujourd'hui" card next to the
+ * aedil (this fork): today's agenda and reminders from the aedil home server's read-only device API
+ * (`GET <aedil_server>/device/v1/agenda?days=7`, aedil/API-APPAREILS.md), for the "Aujourd'hui" card next to the
  * weather. The TV's token comes from Secrets (tools/send_key.py), never from the APK. Without a server in
  * config.properties the card shows sample data; with one, the last good answer is kept on disk so the card has
  * something after a restart while the server (a Mac that sleeps, during development) is away. Read only: the TV
- * never writes to atel.
+ * never writes to aedil.
  */
-final class Atel {
-    private Atel() {}
+final class Aedil {
+    private Aedil() {}
 
     private static final String TAG = "FreeMyTV";
     /** How often the agenda is fetched again while the home screen shows (and at most this often on resume). */
@@ -109,7 +109,7 @@ final class Atel {
     private static volatile boolean loading;
 
     static boolean configured() {
-        return !Config.ATEL_SERVER.isEmpty();
+        return !Config.AEDIL_SERVER.isEmpty();
     }
 
     /**
@@ -158,7 +158,7 @@ final class Atel {
                 if (fresh && changed != null) changed.run();
             } catch (Throwable t) {
                 // :home's watchdog counts a crash here as a home screen crash: nothing may escape.
-                Log.w(TAG, "atel: " + t);
+                Log.w(TAG, "aedil: " + t);
             } finally {
                 loading = false;
             }
@@ -172,17 +172,17 @@ final class Atel {
      */
     static Agenda fetchNow(Context c) {
         if (!configured()) return null;
-        AtelJob.ensure(c);
+        AedilJob.ensure(c);
         try {
-            String body = request(Secrets.get(c, Secrets.ATEL_TOKEN), "/device/v1/agenda?days=" + DAYS);
+            String body = request(Secrets.get(c, Secrets.AEDIL_TOKEN), "/device/v1/agenda?days=" + DAYS);
             Agenda a = parse(body);
             agenda = a;
             fetchedAt = System.currentTimeMillis();
             writeCache(c, body);
-            AtelReminder.schedule(c, a);
+            AedilReminder.schedule(c, a);
             return a;
         } catch (Exception e) {
-            Log.i(TAG, "atel: agenda not fetched (" + e.getMessage() + ")");   // never the token
+            Log.i(TAG, "aedil: agenda not fetched (" + e.getMessage() + ")");   // never the token
             return null;
         }
     }
@@ -236,13 +236,13 @@ final class Atel {
                 continue;
             }
             boolean isTomorrow = e.start >= tomorrow;
-            String time = e.allDay ? Ui.tr("atel|All day") : Ui.time(e.start);
+            String time = e.allDay ? Ui.tr("aedil|All day") : Ui.time(e.start);
             String badge;
             boolean strong = !isTomorrow;
             if (isTomorrow) badge = Ui.tr("tomorrow");
             else if (e.allDay) badge = Ui.tr("today");
-            else if (e.start <= now) badge = Ui.tr("atel|now");
-            else badge = Ui.trf("atel|in {time}", "time", duration(e.start - now));
+            else if (e.start <= now) badge = Ui.tr("aedil|now");
+            else badge = Ui.trf("aedil|in {time}", "time", duration(e.start - now));
             out.add(new Row(time, e.title, e.place, badge, false, strong, isTomorrow));
         }
         for (Item r : a.reminders) {
@@ -255,7 +255,7 @@ final class Atel {
     }
 
     private static String dueText(long due, long today, long tomorrow) {
-        if (due < today) return Ui.tr("atel|late");
+        if (due < today) return Ui.tr("aedil|late");
         if (due < tomorrow) return Ui.tr("today");
         if (due < tomorrow + 86_400_000L + 3_600_000L && due >= tomorrow) return Ui.tr("tomorrow");
         return new SimpleDateFormat("d MMM", Ui.locale()).format(new Date(due));
@@ -264,9 +264,9 @@ final class Atel {
     /** "1 h 50", "25 min". */
     static String duration(long ms) {
         long min = Math.max(1, (ms + 59_999) / 60_000);
-        if (min < 60) return Ui.trf("atel|{n} min", "n", min);
+        if (min < 60) return Ui.trf("aedil|{n} min", "n", min);
         long h = min / 60, m = min % 60;
-        return m == 0 ? Ui.trf("atel|{h} h", "h", h) : Ui.trf("atel|{h} h {m}", "h", h, "m", String.format(Ui.locale(), "%02d", m));
+        return m == 0 ? Ui.trf("aedil|{h} h", "h", h) : Ui.trf("aedil|{h} h {m}", "h", h, "m", String.format(Ui.locale(), "%02d", m));
     }
 
     static long startOfDay(long at, int plusDays) {
@@ -282,7 +282,7 @@ final class Atel {
 
     // MARK: - The server
 
-    /** Parses the agenda answer (atel/API-APPAREILS.md); unknown fields are ignored, broken items skipped. */
+    /** Parses the agenda answer (aedil/API-APPAREILS.md); unknown fields are ignored, broken items skipped. */
     static Agenda parse(String body) throws Exception {
         JSONObject o = new JSONObject(body);
         List<Item> events = new ArrayList<>(), reminders = new ArrayList<>();
@@ -322,14 +322,14 @@ final class Atel {
     }
 
     private static String request(String token, String path) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(Config.ATEL_SERVER.replaceAll("/+$", "") + path).openConnection();
+        HttpURLConnection c = (HttpURLConnection) new URL(Config.AEDIL_SERVER.replaceAll("/+$", "") + path).openConnection();
         // A redirect would carry the token to wherever it points, and past lan_server's check: none is followed.
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(3000);
         c.setReadTimeout(5000);
         if (!token.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + token);
         c.setRequestProperty("Accept", "application/json");
-        c.setRequestProperty("User-Agent", "ateltv");
+        c.setRequestProperty("User-Agent", "aediltv");
         try {
             int code = c.getResponseCode();
             if (code == 401 || code == 403) throw new IOException("the token was refused (HTTP " + code + ")");
@@ -351,7 +351,7 @@ final class Atel {
     }
 
     private static File cache(Context c) {
-        return new File(c.getFilesDir(), "atel-agenda.json");
+        return new File(c.getFilesDir(), "aedil-agenda.json");
     }
 
     private static String readCache(Context c) {
