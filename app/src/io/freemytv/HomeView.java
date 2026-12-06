@@ -190,27 +190,27 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     // scrolls, Z_WATCH) or nothing. Its texts are measured once per list and its pictures decoded once (WatchArt), so
     // drawing the row costs no more than the picks.
     private String topMode = Prefs.TOP_PICKS;
-    // atel (this fork, Settings > Top of the screen > atel): no cards here. Under the greeting, the weather on one
-    // line; below, the agenda as a timeline: the next appointment large, with its amber dot (atel's only mark), then
+    // aedil (this fork, Settings > Top of the screen > aedil): no cards here. Under the greeting, the weather on one
+    // line; below, the agenda as a timeline: the next appointment large, with its amber dot (aedil's only mark), then
     // up to three smaller lines along the rail, "Tomorrow" between the days. Its lines are built once a minute
     // (refreshAtelText), never while drawing.
-    private static final int ATEL_ROWS = 4;
+    private static final int AEDIL_ROWS = 4;
     // Four levels: the next appointment's title (80), when it is (40, the countdown in amber), the next lines (34),
     // and the context in grey (the greeting, the weather, places, "TOMORROW").
-    private static final float ATEL_HELLO_BASE = 118, ATEL_WX_BASE = 184, ATEL_WHEN_BASE = 330, ATEL_WHAT_BASE = 412,
-            ATEL_WHERE_BASE = 462, ATEL_STEP = 48;
-    private final String[] atelTimes = new String[ATEL_ROWS], atelTitles = new String[ATEL_ROWS], atelSubs = new String[ATEL_ROWS];
-    private final boolean[] atelChecks = new boolean[ATEL_ROWS];
-    private final float[] atelBase = new float[ATEL_ROWS];
-    private int atelCount = -1;
-    private boolean atelBig;   // the first line is an appointment, drawn large
-    private float atelSepBase, atelBadgeX;
-    private long atelMinute = -1;
-    private Atel.Agenda atelFrom;
-    private int atelGeneration = -1, atelPrefs = -1;
-    private long atelWeatherAt = -1;
-    private String atelGreeting = "", atelEmpty = "", atelSample = "", atelBadge = "", atelSep = "", atelWeather = "";
-    private Paint atelHello, atelDate, atelWx, atelWhen, atelWhenBadge, atelWhat, atelWhere, atelTime, atelText, atelSub, atelSepPaint;
+    private static final float AEDIL_HELLO_BASE = 118, AEDIL_WX_BASE = 184, AEDIL_WHEN_BASE = 330, AEDIL_WHAT_BASE = 412,
+            AEDIL_WHERE_BASE = 462, AEDIL_STEP = 48;
+    private final String[] aedilTimes = new String[AEDIL_ROWS], aedilTitles = new String[AEDIL_ROWS], aedilSubs = new String[AEDIL_ROWS];
+    private final boolean[] aedilChecks = new boolean[AEDIL_ROWS];
+    private final float[] aedilBase = new float[AEDIL_ROWS];
+    private int aedilCount = -1;
+    private boolean aedilBig;   // the first line is an appointment, drawn large
+    private float aedilSepBase, aedilBadgeX;
+    private long aedilMinute = -1;
+    private Aedil.Agenda aedilFrom;
+    private int aedilGeneration = -1, aedilPrefs = -1;
+    private long aedilWeatherAt = -1;
+    private String aedilGreeting = "", aedilEmpty = "", aedilSample = "", aedilBadge = "", aedilSep = "", aedilWeather = "";
+    private Paint aedilHello, aedilDate, aedilWx, aedilWhen, aedilWhenBadge, aedilWhat, aedilWhere, aedilTime, aedilText, aedilSub, aedilSepPaint;
     private List<WatchNext.Item> watching = new ArrayList<>();
     private final Spring[] watchFocus = new Spring[WatchNext.MAX];
     private final Spring watchScroll = new Spring(0.32f, 1f, 0);
@@ -956,21 +956,21 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         lClock.setLetterSpacing(-0.01f);
         lWeather = Ui.text(Ui.medium, 34 * k, L_DIM);
         lClockQuote = Ui.numbers(Ui.medium, 28 * k, L_DIM);
-        atelHello = Ui.text(Ui.semibold, 56 * k, L_INK);
-        atelHello.setLetterSpacing(-0.02f);
-        atelDate = Ui.text(Ui.medium, 28 * k, L_DIM);
-        atelWx = Ui.text(Ui.medium, 26 * k, L_DIM);
-        atelWhen = Ui.numbers(Ui.semibold, 40 * k, L_INK);
-        atelWhenBadge = Ui.text(Ui.semibold, 32 * k, L_INK);
-        atelWhat = Ui.text(Ui.displaySemibold, 80 * k, L_INK);
-        atelWhat.setLetterSpacing(-0.03f);
-        atelWhere = Ui.text(Ui.regular, 30 * k, L_DIM);
-        atelTime = Ui.numbers(Ui.medium, 28 * k, L_DIM);
-        atelText = Ui.text(Ui.medium, 34 * k, L_INK);
-        atelSub = Ui.text(Ui.regular, 24 * k, L_FAINT);
-        atelSepPaint = Ui.text(Ui.semibold, 20 * k, L_FAINT);
-        atelSepPaint.setLetterSpacing(0.12f);
-        atelCount = -1;   // new sizes: the lines are cut again
+        aedilHello = Ui.text(Ui.semibold, 56 * k, L_INK);
+        aedilHello.setLetterSpacing(-0.02f);
+        aedilDate = Ui.text(Ui.medium, 28 * k, L_DIM);
+        aedilWx = Ui.text(Ui.medium, 26 * k, L_DIM);
+        aedilWhen = Ui.numbers(Ui.semibold, 40 * k, L_INK);
+        aedilWhenBadge = Ui.text(Ui.semibold, 32 * k, L_INK);
+        aedilWhat = Ui.text(Ui.displaySemibold, 80 * k, L_INK);
+        aedilWhat.setLetterSpacing(-0.03f);
+        aedilWhere = Ui.text(Ui.regular, 30 * k, L_DIM);
+        aedilTime = Ui.numbers(Ui.medium, 28 * k, L_DIM);
+        aedilText = Ui.text(Ui.medium, 34 * k, L_INK);
+        aedilSub = Ui.text(Ui.regular, 24 * k, L_FAINT);
+        aedilSepPaint = Ui.text(Ui.semibold, 20 * k, L_FAINT);
+        aedilSepPaint.setLetterSpacing(0.12f);
+        aedilCount = -1;   // new sizes: the lines are cut again
         lightGradient = tintShade = null;
         buttonPaint = Ui.text(Ui.semibold, 29 * k, INK);
         capsuleText = Ui.numbers(Ui.medium, 29 * k, 0xF2FFFFFF);
@@ -1091,8 +1091,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 refreshHero(false);
                 heroLayer.invalidate();
             }
-            if (clockMode() || atelMode()) heroLayer.invalidate();
-            if (atelMode()) Atel.refresh(getContext(), false, atelChanged);
+            if (clockMode() || aedilMode()) heroLayer.invalidate();
+            if (aedilMode()) Aedil.refresh(getContext(), false, aedilChanged);
         }
 
         // Busy: something is moving, or the sheet or the drawer is open.
@@ -2773,7 +2773,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             final List<HomeApps.Item> top = apps ? HomeApps.topButtons(c) : null;   // they change with Prefs too
             // Only read when it's shown: with the picks or the clock, Continue Watching costs nothing.
             final String mode = Prefs.topContent();
-            if (mode.equals(Prefs.TOP_ATEL)) Atel.refresh(c, false, atelChanged);
+            if (mode.equals(Prefs.TOP_AEDIL)) Aedil.refresh(c, false, aedilChanged);
             final boolean allowed = WatchNext.allowed(c);
             final List<WatchNext.Item> w = mode.equals(Prefs.TOP_CONTINUE) ? WatchNext.load(c) : new ArrayList<>();
             handler.post(() -> {
@@ -4159,16 +4159,16 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** The clock, the date and the weather: nothing at the top, or picks without a TMDB key. */
     private boolean clockMode() {
-        return !picksMode() && !continueMode() && !atelShown();
+        return !picksMode() && !continueMode() && !aedilShown();
     }
 
-    /** atel at the top, and its server answering: else the clock takes its place (Atel.online). */
-    private boolean atelShown() {
-        return atelMode() && Atel.online(System.currentTimeMillis());
+    /** aedil at the top, and its server answering: else the clock takes its place (Aedil.online). */
+    private boolean aedilShown() {
+        return aedilMode() && Aedil.online(System.currentTimeMillis());
     }
 
-    private boolean atelMode() {
-        return topMode.equals(Prefs.TOP_ATEL);
+    private boolean aedilMode() {
+        return topMode.equals(Prefs.TOP_AEDIL);
     }
 
     private boolean continueMode() {
@@ -4721,7 +4721,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             if (HomeData.coinCount() > 0 || playingTab != null) drawQuotes(c);
             return;
         }
-        if (atelShown()) {
+        if (aedilShown()) {
             drawAtelTop(c);
             if (HomeData.coinCount() > 0 || playingTab != null) drawQuotes(c);
             return;
@@ -4791,13 +4791,13 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         c.drawText(weatherLine, x + sw + 16 * k, base, lWeather);
     }
 
-    // MARK: - atel (this fork): the weather and today's agenda at the top
+    // MARK: - aedil (this fork): the weather and today's agenda at the top
 
-    /** A new agenda came from the server (on Atel's thread): redraw the top. */
-    private final Runnable atelChanged = () -> handler.post(this::atelArrived);
+    /** A new agenda came from the server (on Aedil's thread): redraw the top. */
+    private final Runnable aedilChanged = () -> handler.post(this::aedilArrived);
 
-    private void atelArrived() {
-        if (!running || !atelMode()) return;
+    private void aedilArrived() {
+        if (!running || !aedilMode()) return;
         heroDirty = true;
         heroLayer.invalidate();
         wake();
@@ -4806,59 +4806,59 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     /** The greeting, the weather line and the timeline's lines, once a minute or when the agenda, the weather, the
      *  language or a setting changed. Places every line too, so drawing only reads. */
     private void refreshAtelText(long now) {
-        Atel.Agenda a = Atel.now();
+        Aedil.Agenda a = Aedil.now();
         long minute = now / 60_000;
-        if (minute == atelMinute && a == atelFrom && Ui.generation == atelGeneration && Prefs.version == atelPrefs
-                && data.weatherAt == atelWeatherAt && atelCount >= 0) return;
-        atelMinute = minute;
-        atelFrom = a;
-        atelGeneration = Ui.generation;
-        atelPrefs = Prefs.version;
-        atelWeatherAt = data.weatherAt;
+        if (minute == aedilMinute && a == aedilFrom && Ui.generation == aedilGeneration && Prefs.version == aedilPrefs
+                && data.weatherAt == aedilWeatherAt && aedilCount >= 0) return;
+        aedilMinute = minute;
+        aedilFrom = a;
+        aedilGeneration = Ui.generation;
+        aedilPrefs = Prefs.version;
+        aedilWeatherAt = data.weatherAt;
         int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
-        atelGreeting = hour >= 5 && hour < 12 ? Ui.tr("Good morning") : hour >= 12 && hour < 18 ? Ui.tr("Good afternoon") : Ui.tr("Good evening");
+        aedilGreeting = hour >= 5 && hour < 12 ? Ui.tr("Good morning") : hour >= 12 && hour < 18 ? Ui.tr("Good afternoon") : Ui.tr("Good evening");
         HomeData.Weather wx = data.weather;
-        atelWeather = !Prefs.weather() || Double.isNaN(wx.temp) ? ""
+        aedilWeather = !Prefs.weather() || Double.isNaN(wx.temp) ? ""
                 : HomeData.degrees(wx.temp) + "  " + HomeData.condition(wx.code, wx.isDay) + "   " + HomeData.highLow(wx, "  ");
-        atelEmpty = Atel.configured() && a.at == 0 ? Ui.tr("atel|Waiting for the atel server…") : Ui.tr("atel|Nothing planned");
-        atelSample = a.sample ? Ui.tr("atel|sample") : "";
-        atelSep = Ui.tr("atel|Tomorrow").toUpperCase(Ui.locale());
-        List<Atel.Row> rows = Atel.rows(a, now, ATEL_ROWS);
-        atelCount = rows.size();
-        atelBig = atelCount > 0 && !rows.get(0).check;
+        aedilEmpty = Aedil.configured() && a.at == 0 ? Ui.tr("aedil|Waiting for the aedil server…") : Ui.tr("aedil|Nothing planned");
+        aedilSample = a.sample ? Ui.tr("aedil|sample") : "";
+        aedilSep = Ui.tr("aedil|Tomorrow").toUpperCase(Ui.locale());
+        List<Aedil.Row> rows = Aedil.rows(a, now, AEDIL_ROWS);
+        aedilCount = rows.size();
+        aedilBig = aedilCount > 0 && !rows.get(0).check;
         float left = (MARGIN + 64) * k, right = CONTENT_R * k, tx = left + 120 * k;
-        float base = (ATEL_WHEN_BASE - ATEL_STEP) * k;   // without a large first line, the small ones start there
-        atelSepBase = -1;
+        float base = (AEDIL_WHEN_BASE - AEDIL_STEP) * k;   // without a large first line, the small ones start there
+        aedilSepBase = -1;
         boolean today = false;
-        for (int i = 0; i < atelCount; i++) {
-            Atel.Row r = rows.get(i);
-            atelTimes[i] = r.time;
-            atelChecks[i] = r.check;
-            if (i == 0 && atelBig) {
-                atelBadge = r.badge;
-                atelBadgeX = left + atelWhen.measureText(r.time) + 18 * k;
-                fitPaint.set(atelWhat);
-                atelTitles[0] = TextUtils.ellipsize(r.title, fitPaint, right - left - 200 * k, TextUtils.TruncateAt.END).toString();
-                fitPaint.set(atelWhere);
-                atelSubs[0] = TextUtils.ellipsize(r.sub, fitPaint, right - left, TextUtils.TruncateAt.END).toString();
-                atelBase[0] = ATEL_WHEN_BASE * k;
-                base = (r.sub.isEmpty() ? ATEL_WHAT_BASE + 6 : ATEL_WHERE_BASE + 6) * k;
+        for (int i = 0; i < aedilCount; i++) {
+            Aedil.Row r = rows.get(i);
+            aedilTimes[i] = r.time;
+            aedilChecks[i] = r.check;
+            if (i == 0 && aedilBig) {
+                aedilBadge = r.badge;
+                aedilBadgeX = left + aedilWhen.measureText(r.time) + 18 * k;
+                fitPaint.set(aedilWhat);
+                aedilTitles[0] = TextUtils.ellipsize(r.title, fitPaint, right - left - 200 * k, TextUtils.TruncateAt.END).toString();
+                fitPaint.set(aedilWhere);
+                aedilSubs[0] = TextUtils.ellipsize(r.sub, fitPaint, right - left, TextUtils.TruncateAt.END).toString();
+                aedilBase[0] = AEDIL_WHEN_BASE * k;
+                base = (r.sub.isEmpty() ? AEDIL_WHAT_BASE + 6 : AEDIL_WHERE_BASE + 6) * k;
                 today = !r.tomorrow;
                 continue;
             }
             // "TOMORROW" once, before the first line after today's (that day's date when it's later in the week).
-            if (atelSepBase < 0 && today && r.tomorrow && !r.check) {
-                if (!r.day.isEmpty()) atelSep = r.day.toUpperCase(Ui.locale());
-                atelSepBase = base + 44 * k;
-                base = atelSepBase + 2 * k;
+            if (aedilSepBase < 0 && today && r.tomorrow && !r.check) {
+                if (!r.day.isEmpty()) aedilSep = r.day.toUpperCase(Ui.locale());
+                aedilSepBase = base + 44 * k;
+                base = aedilSepBase + 2 * k;
             }
-            base += ATEL_STEP * k;
-            atelBase[i] = base;
-            fitPaint.set(atelText);
-            atelTitles[i] = TextUtils.ellipsize(r.title, fitPaint, 900 * k, TextUtils.TruncateAt.END).toString();
-            fitPaint.set(atelSub);
-            float sx = tx + atelText.measureText(atelTitles[i]) + 18 * k;
-            atelSubs[i] = TextUtils.ellipsize(r.sub, fitPaint, Math.max(0, right - sx), TextUtils.TruncateAt.END).toString();
+            base += AEDIL_STEP * k;
+            aedilBase[i] = base;
+            fitPaint.set(aedilText);
+            aedilTitles[i] = TextUtils.ellipsize(r.title, fitPaint, 900 * k, TextUtils.TruncateAt.END).toString();
+            fitPaint.set(aedilSub);
+            float sx = tx + aedilText.measureText(aedilTitles[i]) + 18 * k;
+            aedilSubs[i] = TextUtils.ellipsize(r.sub, fitPaint, Math.max(0, right - sx), TextUtils.TruncateAt.END).toString();
         }
     }
 
@@ -4866,27 +4866,27 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         refreshAtelText(System.currentTimeMillis());
         int ink = tone(L_INK, WHITE), dim = tone(L_DIM, 0xADFFFFFF), faint = tone(L_FAINT, 0x80FFFFFF);
         // "Good evening" and the date beside it, smaller than the other modes' titles: the agenda leads here.
-        float x = MARGIN * k, base = ATEL_HELLO_BASE * k;
-        atelHello.setColor(ink);
-        atelDate.setColor(dim);
-        c.drawText(atelGreeting, x - Ui.leftBearing(atelHello, atelGreeting), base, atelHello);
-        float dx = x + atelHello.measureText(atelGreeting) + 16 * k;
-        c.drawText(dateText, dx, base, atelDate);
-        titleRight = dx + atelDate.measureText(dateText);
+        float x = MARGIN * k, base = AEDIL_HELLO_BASE * k;
+        aedilHello.setColor(ink);
+        aedilDate.setColor(dim);
+        c.drawText(aedilGreeting, x - Ui.leftBearing(aedilHello, aedilGreeting), base, aedilHello);
+        float dx = x + aedilHello.measureText(aedilGreeting) + 16 * k;
+        c.drawText(dateText, dx, base, aedilDate);
+        titleRight = dx + aedilDate.measureText(dateText);
         // The weather on one line under the greeting.
-        float wb = ATEL_WX_BASE * k;
-        if (!atelWeather.isEmpty()) {
+        float wb = AEDIL_WX_BASE * k;
+        if (!aedilWeather.isEmpty()) {
             HomeData.Weather wx = data.weather;
             float size = 30 * k;
             String symbol = Symbols.weather(wx.code, wx.isDay);
             float sw = Symbols.width(getContext(), symbol, size);
-            atelWx.setColor(dim);
-            Symbols.draw(getContext(), c, symbol, x + sw / 2, wb - Ui.halfCap(atelWx), size, dim);
-            c.drawText(atelWeather, x + sw + 12 * k, wb, atelWx);
+            aedilWx.setColor(dim);
+            Symbols.draw(getContext(), c, symbol, x + sw / 2, wb - Ui.halfCap(aedilWx), size, dim);
+            c.drawText(aedilWeather, x + sw + 12 * k, wb, aedilWx);
         }
-        if (!atelSample.isEmpty()) {
+        if (!aedilSample.isEmpty()) {
             cardDimRight.setColor(faint);
-            c.drawText(atelSample, CONTENT_R * k, wb, cardDimRight);
+            c.drawText(aedilSample, CONTENT_R * k, wb, cardDimRight);
         }
         drawAtelTimeline(c, ink, dim, faint);
     }
@@ -4896,54 +4896,54 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         float x = MARGIN * k, rail = x + 18 * k, left = (MARGIN + 64) * k, tx = left + 120 * k;
         int amber = tone(0xFFB8791C, 0xFFF2C46D), dot = tone(0xFFE0A23A, 0xFFF2C46D), line = tone(0x24000000, 0x24FFFFFF);
         fill.setShader(null);
-        if (atelCount <= 0) {
+        if (aedilCount <= 0) {
             fill.setColor(dot);
-            c.drawCircle(rail, ATEL_WHAT_BASE * k - Ui.halfCap(atelWhat), 11 * k, fill);
-            atelWhat.setColor(dim);
-            c.drawText(atelEmpty, left, ATEL_WHAT_BASE * k, atelWhat);
+            c.drawCircle(rail, AEDIL_WHAT_BASE * k - Ui.halfCap(aedilWhat), 11 * k, fill);
+            aedilWhat.setColor(dim);
+            c.drawText(aedilEmpty, left, AEDIL_WHAT_BASE * k, aedilWhat);
             return;
         }
         float prev = -1;   // the bottom of the last dot: the rail runs between dots, with a little air
-        atelTime.setColor(dim);
-        atelText.setColor(ink);
-        atelSub.setColor(faint);
-        for (int i = 0; i < atelCount; i++) {
-            float b = atelBase[i];
-            if (i == 0 && atelBig) {
-                float cy = b - Ui.halfCap(atelWhen);
+        aedilTime.setColor(dim);
+        aedilText.setColor(ink);
+        aedilSub.setColor(faint);
+        for (int i = 0; i < aedilCount; i++) {
+            float b = aedilBase[i];
+            if (i == 0 && aedilBig) {
+                float cy = b - Ui.halfCap(aedilWhen);
                 prev = cy + 25 * k + 8 * k;
                 fill.setColor(Ui.alpha(dot, 0.22f));
                 c.drawCircle(rail, cy, 25 * k, fill);
                 fill.setColor(dot);
                 c.drawCircle(rail, cy, 15 * k, fill);
-                atelWhen.setColor(ink);
-                c.drawText(atelTimes[0], left - Ui.leftBearing(atelWhen, atelTimes[0]), b, atelWhen);
-                atelWhenBadge.setColor(amber);
-                c.drawText(atelBadge, atelBadgeX, b, atelWhenBadge);
-                atelWhat.setColor(ink);
-                c.drawText(atelTitles[0], left - Ui.leftBearing(atelWhat, atelTitles[0]), ATEL_WHAT_BASE * k, atelWhat);
-                if (!atelSubs[0].isEmpty()) {
-                    atelWhere.setColor(dim);
-                    c.drawText(atelSubs[0], left, ATEL_WHERE_BASE * k, atelWhere);
+                aedilWhen.setColor(ink);
+                c.drawText(aedilTimes[0], left - Ui.leftBearing(aedilWhen, aedilTimes[0]), b, aedilWhen);
+                aedilWhenBadge.setColor(amber);
+                c.drawText(aedilBadge, aedilBadgeX, b, aedilWhenBadge);
+                aedilWhat.setColor(ink);
+                c.drawText(aedilTitles[0], left - Ui.leftBearing(aedilWhat, aedilTitles[0]), AEDIL_WHAT_BASE * k, aedilWhat);
+                if (!aedilSubs[0].isEmpty()) {
+                    aedilWhere.setColor(dim);
+                    c.drawText(aedilSubs[0], left, AEDIL_WHERE_BASE * k, aedilWhere);
                 }
                 continue;
             }
-            float cy = b - Ui.halfCap(atelText), r = 9 * k;
+            float cy = b - Ui.halfCap(aedilText), r = 9 * k;
             if (prev > 0 && cy - r - 8 * k > prev) {
                 fill.setColor(line);
                 c.drawRect(rail - 1.5f * k, prev, rail + 1.5f * k, cy - r - 8 * k, fill);
             }
             prev = cy + r + 8 * k;
             // A small ring on the rail: round for an appointment, square for a reminder.
-            if (atelChecks[i]) stroke(c, rail - r, cy - r, rail + r, cy + r, 4 * k, 3 * k, faint);
+            if (aedilChecks[i]) stroke(c, rail - r, cy - r, rail + r, cy + r, 4 * k, 3 * k, faint);
             else stroke(c, rail - r, cy - r, rail + r, cy + r, r, 3 * k, faint);
-            if (!atelChecks[i]) c.drawText(atelTimes[i], left, b, atelTime);
-            c.drawText(atelTitles[i], tx, b, atelText);
-            if (!atelSubs[i].isEmpty()) c.drawText(atelSubs[i], tx + atelText.measureText(atelTitles[i]) + 18 * k, b, atelSub);
+            if (!aedilChecks[i]) c.drawText(aedilTimes[i], left, b, aedilTime);
+            c.drawText(aedilTitles[i], tx, b, aedilText);
+            if (!aedilSubs[i].isEmpty()) c.drawText(aedilSubs[i], tx + aedilText.measureText(aedilTitles[i]) + 18 * k, b, aedilSub);
         }
-        if (atelSepBase > 0) {
-            atelSepPaint.setColor(faint);
-            c.drawText(atelSep, left, atelSepBase, atelSepPaint);
+        if (aedilSepBase > 0) {
+            aedilSepPaint.setColor(faint);
+            c.drawText(aedilSep, left, aedilSepBase, aedilSepPaint);
         }
     }
 
@@ -5108,7 +5108,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         int color = Ui.alpha(tone(L_INK, 0xEBFFFFFF), 0.85f);
         float x = MARGIN * k;
         // The top title ("For You", or "Continue Watching") is on this line too: the icons start after it, not on it.
-        if (atelShown()) x = Math.max(x, titleRight + gap);
+        if (aedilShown()) x = Math.max(x, titleRight + gap);
         else if (!clockMode()) x += lTitle.measureText(picksMode() ? Ui.tr("For You") : Ui.tr("Continue Watching")) + gap;
         if (network != 0) x = drawStatusIcon(c, network == 2 ? "ethernet" : "wifi", x, height, gap, color);
         if (bluetoothConnected) x = drawStatusIcon(c, "bluetooth", x, height, gap, color);

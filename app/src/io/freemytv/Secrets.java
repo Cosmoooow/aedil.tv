@@ -29,8 +29,8 @@ import java.util.List;
 public class Secrets extends ContentProvider {
     /** adb's shell (Process.SHELL_UID, which the SDK only names from Android 10). */
     private static final int SHELL_UID = 2000;
-    static final String IMMICH_KEY = "immich_api_key", HOME_ASSISTANT_TOKEN = "home_assistant_token", ATEL_TOKEN = "atel_token";
-    private static final List<String> NAMES = Arrays.asList(IMMICH_KEY, HOME_ASSISTANT_TOKEN, ATEL_TOKEN);
+    static final String IMMICH_KEY = "immich_api_key", HOME_ASSISTANT_TOKEN = "home_assistant_token", AEDIL_TOKEN = "aedil_token";
+    private static final List<String> NAMES = Arrays.asList(IMMICH_KEY, HOME_ASSISTANT_TOKEN, AEDIL_TOKEN);
 
     private static File file(Context c, String name) {
         return new File(new File(c.getFilesDir(), "secrets"), name);
@@ -38,8 +38,11 @@ public class Secrets extends ContentProvider {
 
     /** The key sent for `name`, or "" (none yet). A small file read: callers keep it rather than ask every frame. */
     static String get(Context c, String name) {
+        File file = file(c, name);
+        // The TV's token was sent as "atel_token" before the atel -> aedil rename: it keeps working.
+        if (AEDIL_TOKEN.equals(name) && !file.exists()) file = file(c, "atel_token");
         try {
-            return new String(Files.readAllBytes(file(c, name).toPath()), StandardCharsets.UTF_8).trim();
+            return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8).trim();
         } catch (IOException e) {
             return "";
         }

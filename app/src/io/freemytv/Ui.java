@@ -137,8 +137,8 @@ final class Ui {
      */
     private static final List<String> RTL = Arrays.asList("ar", "he", "fa", "ur");
 
-    /** The name shown for the app (this fork: atel). Every "Free My TV" in the catalogues reads as this. */
-    static final String NAME = "atel";
+    /** The name shown for the app (this fork: aedil). Every "Free My TV" in the catalogues reads as this. */
+    static final String NAME = "aedil";
 
     static String brand(String s) {
         return s.indexOf("Free My TV") < 0 ? s : s.replace("Free My TV", NAME);
