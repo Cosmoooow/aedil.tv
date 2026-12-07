@@ -14,7 +14,7 @@ public class HomeReceiver extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             HomeMode.bootCheck(context);
             Updates.schedule(context);
-            later(() -> AedilReminder.restore(context));   // aedil: the next appointment's reminder
+            later(() -> HamelayReminder.restore(context));   // hamelay: the next appointment's reminder
         } else if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             HomeMode.verify(context);   // app updated: complete Free My TV mode if something is missing
             HomeMode.ensureRemoteService(context, 3_000);
@@ -23,13 +23,13 @@ public class HomeReceiver extends BroadcastReceiver {
                 try {
                     Updates.cleanUp(context);
                 } finally {
-                    AedilReminder.restore(context);   // aedil: the next appointment's reminder
+                    HamelayReminder.restore(context);   // hamelay: the next appointment's reminder
                 }
             });
         } else if (Updates.ACTION.equals(action)) {
             later(() -> Updates.status(context, intent));
-        } else if (AedilReminder.ACTION.equals(action)) {
-            later(() -> AedilReminder.fire(context));
+        } else if (HamelayReminder.ACTION.equals(action)) {
+            later(() -> HamelayReminder.fire(context));
         } else if (SleepTimer.ACTION.equals(action)) {
             long setAt = intent.getLongExtra("setAt", 0);
             later(() -> SleepTimer.fire(context, setAt));   // ADB is network

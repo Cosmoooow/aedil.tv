@@ -190,27 +190,27 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     // scrolls, Z_WATCH) or nothing. Its texts are measured once per list and its pictures decoded once (WatchArt), so
     // drawing the row costs no more than the picks.
     private String topMode = Prefs.TOP_PICKS;
-    // aedil (this fork, Settings > Top of the screen > aedil): no cards here. Under the greeting, the weather on one
-    // line; below, the agenda as a timeline: the next appointment large, with its amber dot (aedil's only mark), then
+    // hamelay (this fork, Settings > Top of the screen > hamelay): no cards here. Under the greeting, the weather on one
+    // line; below, the agenda as a timeline: the next appointment large, with its amber dot (hamelay's only mark), then
     // up to three smaller lines along the rail, "Tomorrow" between the days. Its lines are built once a minute
     // (refreshAtelText), never while drawing.
-    private static final int AEDIL_ROWS = 4;
+    private static final int HAMELAY_ROWS = 4;
     // Four levels: the next appointment's title (80), when it is (40, the countdown in amber), the next lines (34),
     // and the context in grey (the greeting, the weather, places, "TOMORROW").
-    private static final float AEDIL_HELLO_BASE = 118, AEDIL_WX_BASE = 184, AEDIL_WHEN_BASE = 330, AEDIL_WHAT_BASE = 412,
-            AEDIL_WHERE_BASE = 462, AEDIL_STEP = 48;
-    private final String[] aedilTimes = new String[AEDIL_ROWS], aedilTitles = new String[AEDIL_ROWS], aedilSubs = new String[AEDIL_ROWS];
-    private final boolean[] aedilChecks = new boolean[AEDIL_ROWS];
-    private final float[] aedilBase = new float[AEDIL_ROWS];
-    private int aedilCount = -1;
-    private boolean aedilBig;   // the first line is an appointment, drawn large
-    private float aedilSepBase, aedilBadgeX;
-    private long aedilMinute = -1;
-    private Aedil.Agenda aedilFrom;
-    private int aedilGeneration = -1, aedilPrefs = -1;
-    private long aedilWeatherAt = -1;
-    private String aedilGreeting = "", aedilEmpty = "", aedilSample = "", aedilBadge = "", aedilSep = "", aedilWeather = "";
-    private Paint aedilHello, aedilDate, aedilWx, aedilWhen, aedilWhenBadge, aedilWhat, aedilWhere, aedilTime, aedilText, aedilSub, aedilSepPaint;
+    private static final float HAMELAY_HELLO_BASE = 118, HAMELAY_WX_BASE = 184, HAMELAY_WHEN_BASE = 330, HAMELAY_WHAT_BASE = 412,
+            HAMELAY_WHERE_BASE = 462, HAMELAY_STEP = 48;
+    private final String[] hamelayTimes = new String[HAMELAY_ROWS], hamelayTitles = new String[HAMELAY_ROWS], hamelaySubs = new String[HAMELAY_ROWS];
+    private final boolean[] hamelayChecks = new boolean[HAMELAY_ROWS];
+    private final float[] hamelayBase = new float[HAMELAY_ROWS];
+    private int hamelayCount = -1;
+    private boolean hamelayBig;   // the first line is an appointment, drawn large
+    private float hamelaySepBase, hamelayBadgeX;
+    private long hamelayMinute = -1;
+    private Hamelay.Agenda hamelayFrom;
+    private int hamelayGeneration = -1, hamelayPrefs = -1;
+    private long hamelayWeatherAt = -1;
+    private String hamelayGreeting = "", hamelayEmpty = "", hamelaySample = "", hamelayBadge = "", hamelaySep = "", hamelayWeather = "";
+    private Paint hamelayHello, hamelayDate, hamelayWx, hamelayWhen, hamelayWhenBadge, hamelayWhat, hamelayWhere, hamelayTime, hamelayText, hamelaySub, hamelaySepPaint;
     private List<WatchNext.Item> watching = new ArrayList<>();
     private final Spring[] watchFocus = new Spring[WatchNext.MAX];
     private final Spring watchScroll = new Spring(0.32f, 1f, 0);
@@ -956,21 +956,21 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         lClock.setLetterSpacing(-0.01f);
         lWeather = Ui.text(Ui.medium, 34 * k, L_DIM);
         lClockQuote = Ui.numbers(Ui.medium, 28 * k, L_DIM);
-        aedilHello = Ui.text(Ui.semibold, 56 * k, L_INK);
-        aedilHello.setLetterSpacing(-0.02f);
-        aedilDate = Ui.text(Ui.medium, 28 * k, L_DIM);
-        aedilWx = Ui.text(Ui.medium, 26 * k, L_DIM);
-        aedilWhen = Ui.numbers(Ui.semibold, 40 * k, L_INK);
-        aedilWhenBadge = Ui.text(Ui.semibold, 32 * k, L_INK);
-        aedilWhat = Ui.text(Ui.displaySemibold, 80 * k, L_INK);
-        aedilWhat.setLetterSpacing(-0.03f);
-        aedilWhere = Ui.text(Ui.regular, 30 * k, L_DIM);
-        aedilTime = Ui.numbers(Ui.medium, 28 * k, L_DIM);
-        aedilText = Ui.text(Ui.medium, 34 * k, L_INK);
-        aedilSub = Ui.text(Ui.regular, 24 * k, L_FAINT);
-        aedilSepPaint = Ui.text(Ui.semibold, 20 * k, L_FAINT);
-        aedilSepPaint.setLetterSpacing(0.12f);
-        aedilCount = -1;   // new sizes: the lines are cut again
+        hamelayHello = Ui.text(Ui.semibold, 56 * k, L_INK);
+        hamelayHello.setLetterSpacing(-0.02f);
+        hamelayDate = Ui.text(Ui.medium, 28 * k, L_DIM);
+        hamelayWx = Ui.text(Ui.medium, 26 * k, L_DIM);
+        hamelayWhen = Ui.numbers(Ui.semibold, 40 * k, L_INK);
+        hamelayWhenBadge = Ui.text(Ui.semibold, 32 * k, L_INK);
+        hamelayWhat = Ui.text(Ui.displaySemibold, 80 * k, L_INK);
+        hamelayWhat.setLetterSpacing(-0.03f);
+        hamelayWhere = Ui.text(Ui.regular, 30 * k, L_DIM);
+        hamelayTime = Ui.numbers(Ui.medium, 28 * k, L_DIM);
+        hamelayText = Ui.text(Ui.medium, 34 * k, L_INK);
+        hamelaySub = Ui.text(Ui.regular, 24 * k, L_FAINT);
+        hamelaySepPaint = Ui.text(Ui.semibold, 20 * k, L_FAINT);
+        hamelaySepPaint.setLetterSpacing(0.12f);
+        hamelayCount = -1;   // new sizes: the lines are cut again
         lightGradient = tintShade = null;
         buttonPaint = Ui.text(Ui.semibold, 29 * k, INK);
         capsuleText = Ui.numbers(Ui.medium, 29 * k, 0xF2FFFFFF);
@@ -1091,8 +1091,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 refreshHero(false);
                 heroLayer.invalidate();
             }
-            if (clockMode() || aedilMode()) heroLayer.invalidate();
-            if (aedilMode()) Aedil.refresh(getContext(), false, aedilChanged);
+            if (clockMode() || hamelayMode()) heroLayer.invalidate();
+            if (hamelayMode()) Hamelay.refresh(getContext(), false, hamelayChanged);
         }
 
         // Busy: something is moving, or the sheet or the drawer is open.
@@ -2773,7 +2773,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             final List<HomeApps.Item> top = apps ? HomeApps.topButtons(c) : null;   // they change with Prefs too
             // Only read when it's shown: with the picks or the clock, Continue Watching costs nothing.
             final String mode = Prefs.topContent();
-            if (mode.equals(Prefs.TOP_AEDIL)) Aedil.refresh(c, false, aedilChanged);
+            if (mode.equals(Prefs.TOP_HAMELAY)) Hamelay.refresh(c, false, hamelayChanged);
             final boolean allowed = WatchNext.allowed(c);
             final List<WatchNext.Item> w = mode.equals(Prefs.TOP_CONTINUE) ? WatchNext.load(c) : new ArrayList<>();
             handler.post(() -> {
@@ -4159,16 +4159,16 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** The clock, the date and the weather: nothing at the top, or picks without a TMDB key. */
     private boolean clockMode() {
-        return !picksMode() && !continueMode() && !aedilShown();
+        return !picksMode() && !continueMode() && !hamelayShown();
     }
 
-    /** aedil at the top, and its server answering: else the clock takes its place (Aedil.online). */
-    private boolean aedilShown() {
-        return aedilMode() && Aedil.online(System.currentTimeMillis());
+    /** hamelay at the top, and its server answering: else the clock takes its place (Hamelay.online). */
+    private boolean hamelayShown() {
+        return hamelayMode() && Hamelay.online(System.currentTimeMillis());
     }
 
-    private boolean aedilMode() {
-        return topMode.equals(Prefs.TOP_AEDIL);
+    private boolean hamelayMode() {
+        return topMode.equals(Prefs.TOP_HAMELAY);
     }
 
     private boolean continueMode() {
@@ -4721,7 +4721,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             if (HomeData.coinCount() > 0 || playingTab != null) drawQuotes(c);
             return;
         }
-        if (aedilShown()) {
+        if (hamelayShown()) {
             drawAtelTop(c);
             if (HomeData.coinCount() > 0 || playingTab != null) drawQuotes(c);
             return;
@@ -4791,13 +4791,13 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         c.drawText(weatherLine, x + sw + 16 * k, base, lWeather);
     }
 
-    // MARK: - aedil (this fork): the weather and today's agenda at the top
+    // MARK: - hamelay (this fork): the weather and today's agenda at the top
 
-    /** A new agenda came from the server (on Aedil's thread): redraw the top. */
-    private final Runnable aedilChanged = () -> handler.post(this::aedilArrived);
+    /** A new agenda came from the server (on Hamelay's thread): redraw the top. */
+    private final Runnable hamelayChanged = () -> handler.post(this::hamelayArrived);
 
-    private void aedilArrived() {
-        if (!running || !aedilMode()) return;
+    private void hamelayArrived() {
+        if (!running || !hamelayMode()) return;
         heroDirty = true;
         heroLayer.invalidate();
         wake();
@@ -4806,59 +4806,59 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     /** The greeting, the weather line and the timeline's lines, once a minute or when the agenda, the weather, the
      *  language or a setting changed. Places every line too, so drawing only reads. */
     private void refreshAtelText(long now) {
-        Aedil.Agenda a = Aedil.now();
+        Hamelay.Agenda a = Hamelay.now();
         long minute = now / 60_000;
-        if (minute == aedilMinute && a == aedilFrom && Ui.generation == aedilGeneration && Prefs.version == aedilPrefs
-                && data.weatherAt == aedilWeatherAt && aedilCount >= 0) return;
-        aedilMinute = minute;
-        aedilFrom = a;
-        aedilGeneration = Ui.generation;
-        aedilPrefs = Prefs.version;
-        aedilWeatherAt = data.weatherAt;
+        if (minute == hamelayMinute && a == hamelayFrom && Ui.generation == hamelayGeneration && Prefs.version == hamelayPrefs
+                && data.weatherAt == hamelayWeatherAt && hamelayCount >= 0) return;
+        hamelayMinute = minute;
+        hamelayFrom = a;
+        hamelayGeneration = Ui.generation;
+        hamelayPrefs = Prefs.version;
+        hamelayWeatherAt = data.weatherAt;
         int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
-        aedilGreeting = hour >= 5 && hour < 12 ? Ui.tr("Good morning") : hour >= 12 && hour < 18 ? Ui.tr("Good afternoon") : Ui.tr("Good evening");
+        hamelayGreeting = hour >= 5 && hour < 12 ? Ui.tr("Good morning") : hour >= 12 && hour < 18 ? Ui.tr("Good afternoon") : Ui.tr("Good evening");
         HomeData.Weather wx = data.weather;
-        aedilWeather = !Prefs.weather() || Double.isNaN(wx.temp) ? ""
+        hamelayWeather = !Prefs.weather() || Double.isNaN(wx.temp) ? ""
                 : HomeData.degrees(wx.temp) + "  " + HomeData.condition(wx.code, wx.isDay) + "   " + HomeData.highLow(wx, "  ");
-        aedilEmpty = Aedil.configured() && a.at == 0 ? Ui.tr("aedil|Waiting for the aedil server…") : Ui.tr("aedil|Nothing planned");
-        aedilSample = a.sample ? Ui.tr("aedil|sample") : "";
-        aedilSep = Ui.tr("aedil|Tomorrow").toUpperCase(Ui.locale());
-        List<Aedil.Row> rows = Aedil.rows(a, now, AEDIL_ROWS);
-        aedilCount = rows.size();
-        aedilBig = aedilCount > 0 && !rows.get(0).check;
+        hamelayEmpty = Hamelay.configured() && a.at == 0 ? Ui.tr("hamelay|Waiting for the Hamelay server…") : Ui.tr("hamelay|Nothing planned");
+        hamelaySample = a.sample ? Ui.tr("hamelay|sample") : "";
+        hamelaySep = Ui.tr("hamelay|Tomorrow").toUpperCase(Ui.locale());
+        List<Hamelay.Row> rows = Hamelay.rows(a, now, HAMELAY_ROWS);
+        hamelayCount = rows.size();
+        hamelayBig = hamelayCount > 0 && !rows.get(0).check;
         float left = (MARGIN + 64) * k, right = CONTENT_R * k, tx = left + 120 * k;
-        float base = (AEDIL_WHEN_BASE - AEDIL_STEP) * k;   // without a large first line, the small ones start there
-        aedilSepBase = -1;
+        float base = (HAMELAY_WHEN_BASE - HAMELAY_STEP) * k;   // without a large first line, the small ones start there
+        hamelaySepBase = -1;
         boolean today = false;
-        for (int i = 0; i < aedilCount; i++) {
-            Aedil.Row r = rows.get(i);
-            aedilTimes[i] = r.time;
-            aedilChecks[i] = r.check;
-            if (i == 0 && aedilBig) {
-                aedilBadge = r.badge;
-                aedilBadgeX = left + aedilWhen.measureText(r.time) + 18 * k;
-                fitPaint.set(aedilWhat);
-                aedilTitles[0] = TextUtils.ellipsize(r.title, fitPaint, right - left - 200 * k, TextUtils.TruncateAt.END).toString();
-                fitPaint.set(aedilWhere);
-                aedilSubs[0] = TextUtils.ellipsize(r.sub, fitPaint, right - left, TextUtils.TruncateAt.END).toString();
-                aedilBase[0] = AEDIL_WHEN_BASE * k;
-                base = (r.sub.isEmpty() ? AEDIL_WHAT_BASE + 6 : AEDIL_WHERE_BASE + 6) * k;
+        for (int i = 0; i < hamelayCount; i++) {
+            Hamelay.Row r = rows.get(i);
+            hamelayTimes[i] = r.time;
+            hamelayChecks[i] = r.check;
+            if (i == 0 && hamelayBig) {
+                hamelayBadge = r.badge;
+                hamelayBadgeX = left + hamelayWhen.measureText(r.time) + 18 * k;
+                fitPaint.set(hamelayWhat);
+                hamelayTitles[0] = TextUtils.ellipsize(r.title, fitPaint, right - left - 200 * k, TextUtils.TruncateAt.END).toString();
+                fitPaint.set(hamelayWhere);
+                hamelaySubs[0] = TextUtils.ellipsize(r.sub, fitPaint, right - left, TextUtils.TruncateAt.END).toString();
+                hamelayBase[0] = HAMELAY_WHEN_BASE * k;
+                base = (r.sub.isEmpty() ? HAMELAY_WHAT_BASE + 6 : HAMELAY_WHERE_BASE + 6) * k;
                 today = !r.tomorrow;
                 continue;
             }
             // "TOMORROW" once, before the first line after today's (that day's date when it's later in the week).
-            if (aedilSepBase < 0 && today && r.tomorrow && !r.check) {
-                if (!r.day.isEmpty()) aedilSep = r.day.toUpperCase(Ui.locale());
-                aedilSepBase = base + 44 * k;
-                base = aedilSepBase + 2 * k;
+            if (hamelaySepBase < 0 && today && r.tomorrow && !r.check) {
+                if (!r.day.isEmpty()) hamelaySep = r.day.toUpperCase(Ui.locale());
+                hamelaySepBase = base + 44 * k;
+                base = hamelaySepBase + 2 * k;
             }
-            base += AEDIL_STEP * k;
-            aedilBase[i] = base;
-            fitPaint.set(aedilText);
-            aedilTitles[i] = TextUtils.ellipsize(r.title, fitPaint, 900 * k, TextUtils.TruncateAt.END).toString();
-            fitPaint.set(aedilSub);
-            float sx = tx + aedilText.measureText(aedilTitles[i]) + 18 * k;
-            aedilSubs[i] = TextUtils.ellipsize(r.sub, fitPaint, Math.max(0, right - sx), TextUtils.TruncateAt.END).toString();
+            base += HAMELAY_STEP * k;
+            hamelayBase[i] = base;
+            fitPaint.set(hamelayText);
+            hamelayTitles[i] = TextUtils.ellipsize(r.title, fitPaint, 900 * k, TextUtils.TruncateAt.END).toString();
+            fitPaint.set(hamelaySub);
+            float sx = tx + hamelayText.measureText(hamelayTitles[i]) + 18 * k;
+            hamelaySubs[i] = TextUtils.ellipsize(r.sub, fitPaint, Math.max(0, right - sx), TextUtils.TruncateAt.END).toString();
         }
     }
 
@@ -4866,27 +4866,27 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         refreshAtelText(System.currentTimeMillis());
         int ink = tone(L_INK, WHITE), dim = tone(L_DIM, 0xADFFFFFF), faint = tone(L_FAINT, 0x80FFFFFF);
         // "Good evening" and the date beside it, smaller than the other modes' titles: the agenda leads here.
-        float x = MARGIN * k, base = AEDIL_HELLO_BASE * k;
-        aedilHello.setColor(ink);
-        aedilDate.setColor(dim);
-        c.drawText(aedilGreeting, x - Ui.leftBearing(aedilHello, aedilGreeting), base, aedilHello);
-        float dx = x + aedilHello.measureText(aedilGreeting) + 16 * k;
-        c.drawText(dateText, dx, base, aedilDate);
-        titleRight = dx + aedilDate.measureText(dateText);
+        float x = MARGIN * k, base = HAMELAY_HELLO_BASE * k;
+        hamelayHello.setColor(ink);
+        hamelayDate.setColor(dim);
+        c.drawText(hamelayGreeting, x - Ui.leftBearing(hamelayHello, hamelayGreeting), base, hamelayHello);
+        float dx = x + hamelayHello.measureText(hamelayGreeting) + 16 * k;
+        c.drawText(dateText, dx, base, hamelayDate);
+        titleRight = dx + hamelayDate.measureText(dateText);
         // The weather on one line under the greeting.
-        float wb = AEDIL_WX_BASE * k;
-        if (!aedilWeather.isEmpty()) {
+        float wb = HAMELAY_WX_BASE * k;
+        if (!hamelayWeather.isEmpty()) {
             HomeData.Weather wx = data.weather;
             float size = 30 * k;
             String symbol = Symbols.weather(wx.code, wx.isDay);
             float sw = Symbols.width(getContext(), symbol, size);
-            aedilWx.setColor(dim);
-            Symbols.draw(getContext(), c, symbol, x + sw / 2, wb - Ui.halfCap(aedilWx), size, dim);
-            c.drawText(aedilWeather, x + sw + 12 * k, wb, aedilWx);
+            hamelayWx.setColor(dim);
+            Symbols.draw(getContext(), c, symbol, x + sw / 2, wb - Ui.halfCap(hamelayWx), size, dim);
+            c.drawText(hamelayWeather, x + sw + 12 * k, wb, hamelayWx);
         }
-        if (!aedilSample.isEmpty()) {
+        if (!hamelaySample.isEmpty()) {
             cardDimRight.setColor(faint);
-            c.drawText(aedilSample, CONTENT_R * k, wb, cardDimRight);
+            c.drawText(hamelaySample, CONTENT_R * k, wb, cardDimRight);
         }
         drawAtelTimeline(c, ink, dim, faint);
     }
@@ -4896,54 +4896,54 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         float x = MARGIN * k, rail = x + 18 * k, left = (MARGIN + 64) * k, tx = left + 120 * k;
         int amber = tone(0xFFB8791C, 0xFFF2C46D), dot = tone(0xFFE0A23A, 0xFFF2C46D), line = tone(0x24000000, 0x24FFFFFF);
         fill.setShader(null);
-        if (aedilCount <= 0) {
+        if (hamelayCount <= 0) {
             fill.setColor(dot);
-            c.drawCircle(rail, AEDIL_WHAT_BASE * k - Ui.halfCap(aedilWhat), 11 * k, fill);
-            aedilWhat.setColor(dim);
-            c.drawText(aedilEmpty, left, AEDIL_WHAT_BASE * k, aedilWhat);
+            c.drawCircle(rail, HAMELAY_WHAT_BASE * k - Ui.halfCap(hamelayWhat), 11 * k, fill);
+            hamelayWhat.setColor(dim);
+            c.drawText(hamelayEmpty, left, HAMELAY_WHAT_BASE * k, hamelayWhat);
             return;
         }
         float prev = -1;   // the bottom of the last dot: the rail runs between dots, with a little air
-        aedilTime.setColor(dim);
-        aedilText.setColor(ink);
-        aedilSub.setColor(faint);
-        for (int i = 0; i < aedilCount; i++) {
-            float b = aedilBase[i];
-            if (i == 0 && aedilBig) {
-                float cy = b - Ui.halfCap(aedilWhen);
+        hamelayTime.setColor(dim);
+        hamelayText.setColor(ink);
+        hamelaySub.setColor(faint);
+        for (int i = 0; i < hamelayCount; i++) {
+            float b = hamelayBase[i];
+            if (i == 0 && hamelayBig) {
+                float cy = b - Ui.halfCap(hamelayWhen);
                 prev = cy + 25 * k + 8 * k;
                 fill.setColor(Ui.alpha(dot, 0.22f));
                 c.drawCircle(rail, cy, 25 * k, fill);
                 fill.setColor(dot);
                 c.drawCircle(rail, cy, 15 * k, fill);
-                aedilWhen.setColor(ink);
-                c.drawText(aedilTimes[0], left - Ui.leftBearing(aedilWhen, aedilTimes[0]), b, aedilWhen);
-                aedilWhenBadge.setColor(amber);
-                c.drawText(aedilBadge, aedilBadgeX, b, aedilWhenBadge);
-                aedilWhat.setColor(ink);
-                c.drawText(aedilTitles[0], left - Ui.leftBearing(aedilWhat, aedilTitles[0]), AEDIL_WHAT_BASE * k, aedilWhat);
-                if (!aedilSubs[0].isEmpty()) {
-                    aedilWhere.setColor(dim);
-                    c.drawText(aedilSubs[0], left, AEDIL_WHERE_BASE * k, aedilWhere);
+                hamelayWhen.setColor(ink);
+                c.drawText(hamelayTimes[0], left - Ui.leftBearing(hamelayWhen, hamelayTimes[0]), b, hamelayWhen);
+                hamelayWhenBadge.setColor(amber);
+                c.drawText(hamelayBadge, hamelayBadgeX, b, hamelayWhenBadge);
+                hamelayWhat.setColor(ink);
+                c.drawText(hamelayTitles[0], left - Ui.leftBearing(hamelayWhat, hamelayTitles[0]), HAMELAY_WHAT_BASE * k, hamelayWhat);
+                if (!hamelaySubs[0].isEmpty()) {
+                    hamelayWhere.setColor(dim);
+                    c.drawText(hamelaySubs[0], left, HAMELAY_WHERE_BASE * k, hamelayWhere);
                 }
                 continue;
             }
-            float cy = b - Ui.halfCap(aedilText), r = 9 * k;
+            float cy = b - Ui.halfCap(hamelayText), r = 9 * k;
             if (prev > 0 && cy - r - 8 * k > prev) {
                 fill.setColor(line);
                 c.drawRect(rail - 1.5f * k, prev, rail + 1.5f * k, cy - r - 8 * k, fill);
             }
             prev = cy + r + 8 * k;
             // A small ring on the rail: round for an appointment, square for a reminder.
-            if (aedilChecks[i]) stroke(c, rail - r, cy - r, rail + r, cy + r, 4 * k, 3 * k, faint);
+            if (hamelayChecks[i]) stroke(c, rail - r, cy - r, rail + r, cy + r, 4 * k, 3 * k, faint);
             else stroke(c, rail - r, cy - r, rail + r, cy + r, r, 3 * k, faint);
-            if (!aedilChecks[i]) c.drawText(aedilTimes[i], left, b, aedilTime);
-            c.drawText(aedilTitles[i], tx, b, aedilText);
-            if (!aedilSubs[i].isEmpty()) c.drawText(aedilSubs[i], tx + aedilText.measureText(aedilTitles[i]) + 18 * k, b, aedilSub);
+            if (!hamelayChecks[i]) c.drawText(hamelayTimes[i], left, b, hamelayTime);
+            c.drawText(hamelayTitles[i], tx, b, hamelayText);
+            if (!hamelaySubs[i].isEmpty()) c.drawText(hamelaySubs[i], tx + hamelayText.measureText(hamelayTitles[i]) + 18 * k, b, hamelaySub);
         }
-        if (aedilSepBase > 0) {
-            aedilSepPaint.setColor(faint);
-            c.drawText(aedilSep, left, aedilSepBase, aedilSepPaint);
+        if (hamelaySepBase > 0) {
+            hamelaySepPaint.setColor(faint);
+            c.drawText(hamelaySep, left, hamelaySepBase, hamelaySepPaint);
         }
     }
 
@@ -5108,7 +5108,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         int color = Ui.alpha(tone(L_INK, 0xEBFFFFFF), 0.85f);
         float x = MARGIN * k;
         // The top title ("For You", or "Continue Watching") is on this line too: the icons start after it, not on it.
-        if (aedilShown()) x = Math.max(x, titleRight + gap);
+        if (hamelayShown()) x = Math.max(x, titleRight + gap);
         else if (!clockMode()) x += lTitle.measureText(picksMode() ? Ui.tr("For You") : Ui.tr("Continue Watching")) + gap;
         if (network != 0) x = drawStatusIcon(c, network == 2 ? "ethernet" : "wifi", x, height, gap, color);
         if (bluetoothConnected) x = drawStatusIcon(c, "bluetooth", x, height, gap, color);

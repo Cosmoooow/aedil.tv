@@ -140,11 +140,11 @@ final class DreamView extends View implements Choreographer.FrameCallback, HomeD
     private Paint datePaint, clockPaint, weatherPaint, weatherDim, quotePaint, stalePaint;
     private Paint cornerDate, cornerQuote, cornerStale, cornerClock, labelPaint, metaPaint, hintPaint;
     private TextPaint titlePaint;
-    // aedil: the next appointment, under the clock ("Tomorrow  09:00  Dentist, Lyon 3e"); made once a minute.
+    // hamelay: the next appointment, under the clock ("Tomorrow  09:00  Dentist, Lyon 3e"); made once a minute.
     private String nextDay = "", nextHour = "", nextText = "";
     private Paint nextDayPaint, nextHourPaint, nextTextPaint, nextPill;
     private final RectF nextBox = new RectF();
-    private final Runnable aedilChanged = () -> post(() -> {
+    private final Runnable hamelayChanged = () -> post(() -> {
         minute = -1;
         invalidate();
     });
@@ -156,7 +156,7 @@ final class DreamView extends View implements Choreographer.FrameCallback, HomeD
             data.refreshIfStale();
             recs.refreshIfStale();
             recs.prefetchAll();
-            Aedil.refresh(getContext(), false, aedilChanged);
+            Hamelay.refresh(getContext(), false, hamelayChanged);
             dirty = true;
             chromeDirty = true;
             prepareNext();
@@ -200,7 +200,7 @@ final class DreamView extends View implements Choreographer.FrameCallback, HomeD
         data.refreshIfStale();
         recs.refreshIfStale();
         recs.prefetchAll();
-        Aedil.refresh(getContext(), false, aedilChanged);
+        Hamelay.refresh(getContext(), false, hamelayChanged);
         Photos.importInbox(getContext(), () -> { if (running) prepareNext(); });
         prepareNext();
         handler.postDelayed(tick, 60_000);
@@ -646,15 +646,15 @@ final class DreamView extends View implements Choreographer.FrameCallback, HomeD
         chromeDirty = false;
     }
 
-    // MARK: - aedil: the next appointment
+    // MARK: - hamelay: the next appointment
 
     /** Once a minute (and when the agenda changes): the next appointment today or tomorrow, or nothing. */
     private void nextLine(long now) {
         nextDay = nextHour = nextText = "";
-        if (!Aedil.online(now)) return;   // as on the home screen: nothing that may have moved since
-        Aedil.Item e = Aedil.next(Aedil.now(), now);
+        if (!Hamelay.online(now)) return;   // as on the home screen: nothing that may have moved since
+        Hamelay.Item e = Hamelay.next(Hamelay.now(), now);
         if (e == null) return;
-        String day = e.start >= Aedil.startOfDay(now, 1) ? Ui.tr("aedil|Tomorrow") : Ui.tr("today");
+        String day = e.start >= Hamelay.startOfDay(now, 1) ? Ui.tr("hamelay|Tomorrow") : Ui.tr("today");
         nextDay = day.isEmpty() ? "" : day.substring(0, 1).toUpperCase(Ui.locale()) + day.substring(1);
         nextHour = e.allDay ? "" : Ui.time(e.start);
         String text = e.place.isEmpty() ? e.title : e.title + ", " + e.place;
@@ -669,7 +669,7 @@ final class DreamView extends View implements Choreographer.FrameCallback, HomeD
         return wd;
     }
 
-    /** "Tomorrow" dimmed, the hour on an amber pill (aedil's mark), then the title and the place. */
+    /** "Tomorrow" dimmed, the hour on an amber pill (hamelay's mark), then the title and the place. */
     private void drawNext(Canvas c, float x, float base) {
         if (nextText.isEmpty()) return;
         c.drawText(nextDay, x, base, nextDayPaint);

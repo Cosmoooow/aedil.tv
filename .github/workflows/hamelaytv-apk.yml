@@ -1,0 +1,56 @@
+# hamelaytv: builds the APK for the TV on every pull request and push to main, and keeps it as a download on the run's
+# page (Artifacts > hamelay-tv-apk). Built like the releases (--generic: the city from the TV's time zone, no TMDB key).
+# Signing: with the repository secrets HAMELAYTV_KEYSTORE_B64 (base64 of a keystore) and HAMELAYTV_KEYSTORE_PASS, every
+# build has the same key and installs over the previous one; without them each build gets a throwaway key, so the
+# previous one must be uninstalled first.
+# Secrets and the variable named AEDILTV_* (before the aedil -> Hamelay rename) or ATELTV_* (before atel -> aedil) are
+# still read when the HAMELAYTV_* ones
+# are absent, so the key that the TV's app was signed with stays the same.
+name: hamelaytv APK
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hamelaytv-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK (build-tools 34, android-34)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$RUNNER_TEMP/sdk" \
+            "build-tools;34.0.0" "platforms;android-34" > /dev/null
+          echo "ANDROID_HOME=$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
+      - name: Build
+        env:
+          KS_B64: ${{ secrets.HAMELAYTV_KEYSTORE_B64 || secrets.AEDILTV_KEYSTORE_B64 || secrets.ATELTV_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.HAMELAYTV_KEYSTORE_PASS || secrets.AEDILTV_KEYSTORE_PASS || secrets.ATELTV_KEYSTORE_PASS }}
+          # The hamelay server's address: the repository variable HAMELAYTV_SERVER when set, else the Debian server's on the home
+          # network (a private address, meaningless outside it). Plain http only to a private address (lan_server).
+          HAMELAY_SERVER: ${{ vars.HAMELAYTV_SERVER || vars.AEDILTV_SERVER || vars.ATELTV_SERVER || 'http://192.168.1.13:4318' }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/hamelaytv.keystore"
+            FREEMYTV_KEYSTORE="$RUNNER_TEMP/hamelaytv.keystore" FREEMYTV_KEYSTORE_PASS="$KS_PASS" ./build.sh --generic
+          else
+            ./build.sh --generic
+          fi
+          mv FreeMyTV.apk hamelay-tv.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hamelay-tv-apk
+          path: hamelay-tv.apk
+          retention-days: 30

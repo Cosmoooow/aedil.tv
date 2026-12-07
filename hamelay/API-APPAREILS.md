@@ -1,15 +1,15 @@
-# API appareils d'aedil : ce que la TV lit
+# API appareils de Hamelay : ce que la TV lit
 
-Contrat entre le serveur aedil (NAS, ou le Mac pendant le développement) et aediltv. La TV ne fait que **lire** : aucun
-appel ne modifie aedil. Tant que `aedil_server` est vide dans `config.properties`, la TV affiche des données d'exemple.
+Contrat entre le serveur Hamelay (NAS, ou le Mac pendant le développement) et hamelaytv. La TV ne fait que **lire** : aucun
+appel ne modifie Hamelay. Tant que `hamelay_server` est vide dans `config.properties`, la TV affiche des données d'exemple.
 
 ## Accès
 
-- Adresse : `aedil_server` dans `config.properties`, par exemple `http://192.168.1.20:4318` sur le réseau local
+- Adresse : `hamelay_server` dans `config.properties`, par exemple `http://192.168.1.20:4318` sur le réseau local
   (le `http://` n'est accepté que pour une adresse privée ou un nom `.local`/`.lan`, voir `lan_server` dans
   `build.sh`), sinon `https://…`.
 - Jeton : propre à la TV, en lecture seule. Il n'est jamais dans l'APK ; on l'envoie une fois depuis l'ordinateur avec
-  `python3 tools/send_key.py <IP de la TV> aedil_token`. La TV l'envoie dans `Authorization: Bearer <jeton>`.
+  `python3 tools/send_key.py <IP de la TV> hamelay_token`. La TV l'envoie dans `Authorization: Bearer <jeton>`.
 - Aucune redirection n'est suivie (le jeton partirait ailleurs). Réponse limitée à 512 Ko.
 - La TV interroge toutes les 5 minutes tant que l'accueil est affiché, et à chaque retour sur l'accueil (au plus une
   fois par minute si le serveur ne répond pas). Elle garde la dernière réponse sur disque.
@@ -60,6 +60,6 @@ La carte « Aujourd'hui », à droite de la météo, montre au plus 3 lignes :
 
 ## Prochains appels prévus
 
-Pour les étapes suivantes d'aediltv (rappel par-dessus les applis, écran de veille), la même réponse suffit. Plus tard,
+Pour les étapes suivantes de hamelaytv (rappel par-dessus les applis, écran de veille), la même réponse suffit. Plus tard,
 pour l'appairage sans copier de jeton : `POST /device/v1/pair/start` et `GET /device/v1/pair/poll` (la TV affiche un
-code, on le valide dans aedil › Paramètres › Appareils), décrits dans le cadrage du serveur partagé.
+code, on le valide dans Hamelay › Paramètres › Appareils), décrits dans le cadrage du serveur partagé.
