@@ -44,3 +44,9 @@ version par-dessus, sans rien refaire : le paquet reste `io.freemytv` et la clé
 jeton (envoyé sous `aedil_token` ou `atel_token`), l'agenda déjà lu et les rappels déjà montrés. `build.sh` lit encore
 `aedil_server` dans un ancien `config.properties`, et la CI les secrets et la variable `AEDILTV_*` ou `ATELTV_*` tant
 que les `HAMELAYTV_*` n'existent pas.
+
+## Logo
+
+L'icône et la bannière de la TV (`app/res/drawable-nodpi/icon.png` et `banner.png`) viennent du logo de Hamelay
+(`hamelay/logo.svg`, copie de `public/logo.svg` du dépôt du serveur, 7 décembre 2026) : le H aux mâchoires de clé et le
+mot en Outfit Bold. Ne pas relancer `tools/make_art.py` pour elles : ce script redessine l'art de Free My TV.
