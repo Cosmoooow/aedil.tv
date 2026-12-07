@@ -653,7 +653,7 @@ public class SettingsActivity extends Activity {
                 c.restore();
                 y += errorLayout.getLineBaseline(errorLayout.getLineCount() - 1) - errorLayout.getLineBaseline(0) + 46 * k;
             }
-            // aedil: no measures table nor TMDB status (hidden with the picks); the notices only.
+            // hamelay: no measures table nor TMDB status (hidden with the picks); the notices only.
             drawNotices(c, y);
         }
 
@@ -987,7 +987,7 @@ public class SettingsActivity extends Activity {
          *  Watching's apps, watch from the screensaver, Android apps, status icons, Recent Apps, at power-on, Live TV button, weather, city, forecast,
          *  now playing, Home Assistant (only on builds with its address), quotes, one row per coin, then the TMDB and Watchmode keys and
          *  updates (the last row). */
-        // aedil: the rows Téo kept come first and only they are shown (SHOWN_ROWS); the ones he hid (picks, the
+        // hamelay: the rows Téo kept come first and only they are shown (SHOWN_ROWS); the ones he hid (picks, the
         // screensaver's picks, Recent Apps, Now Playing, Home Assistant, the quotes and their coins, the TMDB and
         // Watchmode keys, Updates) stay after them, out of reach, so the code stays Free My TV's.
         private static final int CLOCK_ROW = 3, PHOTOS_ROW = 4, TOP_ROW = 6, WATCH_ROW = 7, ANDROID_APPS_ROW = 8,
@@ -1021,7 +1021,7 @@ public class SettingsActivity extends Activity {
             l.add(Ui.tr("Weather widget"));
             l.add(Ui.tr("City"));
             l.add(Ui.tr("Forecast"));
-            // aedil: hidden from here on (SHOWN_ROWS).
+            // hamelay: hidden from here on (SHOWN_ROWS).
             l.add(Ui.tr("Picks"));
             l.add(Ui.tr("Watch from the screensaver"));
             l.add(Ui.tr("Recent Apps"));
@@ -1038,7 +1038,7 @@ public class SettingsActivity extends Activity {
             return l.toArray(new String[0]);
         }
 
-        /** How many rows Home Settings shows: the ones aedil keeps (SHOWN_ROWS). */
+        /** How many rows Home Settings shows: the ones hamelay keeps (SHOWN_ROWS). */
         private int settingCount() {
             return Math.min(SHOWN_ROWS, settingLabels().length);
         }
@@ -1128,7 +1128,7 @@ public class SettingsActivity extends Activity {
             String top = Prefs.topContent();
             v[TOP_ROW] = top.equals(Prefs.TOP_CONTINUE) ? Ui.tr("Continue Watching")
                     : top.equals(Prefs.TOP_NONE) ? Ui.tr("Clock")
-                    : top.equals(Prefs.TOP_AEDIL) ? "aedil"
+                    : top.equals(Prefs.TOP_HAMELAY) ? Ui.NAME
                     : Ui.tr("Picks");
             v[WATCH_ROW] = watchCount();
             String rec = Prefs.recents();

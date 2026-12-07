@@ -29,8 +29,8 @@ import java.util.List;
 public class Secrets extends ContentProvider {
     /** adb's shell (Process.SHELL_UID, which the SDK only names from Android 10). */
     private static final int SHELL_UID = 2000;
-    static final String IMMICH_KEY = "immich_api_key", HOME_ASSISTANT_TOKEN = "home_assistant_token", AEDIL_TOKEN = "aedil_token";
-    private static final List<String> NAMES = Arrays.asList(IMMICH_KEY, HOME_ASSISTANT_TOKEN, AEDIL_TOKEN);
+    static final String IMMICH_KEY = "immich_api_key", HOME_ASSISTANT_TOKEN = "home_assistant_token", HAMELAY_TOKEN = "hamelay_token";
+    private static final List<String> NAMES = Arrays.asList(IMMICH_KEY, HOME_ASSISTANT_TOKEN, HAMELAY_TOKEN);
 
     private static File file(Context c, String name) {
         return new File(new File(c.getFilesDir(), "secrets"), name);
@@ -39,8 +39,10 @@ public class Secrets extends ContentProvider {
     /** The key sent for `name`, or "" (none yet). A small file read: callers keep it rather than ask every frame. */
     static String get(Context c, String name) {
         File file = file(c, name);
-        // The TV's token was sent as "atel_token" before the atel -> aedil rename: it keeps working.
-        if (AEDIL_TOKEN.equals(name) && !file.exists()) file = file(c, "atel_token");
+        // The TV's token was sent as "aedil_token" before the aedil -> Hamelay rename, "atel_token" before atel -> aedil:
+        // it keeps working.
+        if (HAMELAY_TOKEN.equals(name) && !file.exists()) file = file(c, "aedil_token");
+        if (HAMELAY_TOKEN.equals(name) && !file.exists()) file = file(c, "atel_token");
         try {
             return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8).trim();
         } catch (IOException e) {

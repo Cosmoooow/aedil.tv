@@ -29,9 +29,10 @@ command -v "$JAVAC" >/dev/null 2>&1 || { echo "JDK not found. Install JDK 17 and
 CONFIG=config.properties
 if $GENERIC; then
   CONFIG=/dev/null   # every value at its default; the place comes from the TV's time zone (Place)
-  if [ -n "${AEDIL_SERVER:-}" ]; then   # aedil: the home server's address, from the CI's repository variable
+  HAMELAY_SERVER="${HAMELAY_SERVER:-${AEDIL_SERVER:-}}"   # AEDIL_SERVER: its name before the aedil -> Hamelay rename
+  if [ -n "$HAMELAY_SERVER" ]; then   # hamelay: the home server's address, from the CI's repository variable
     CONFIG="$(mktemp)"
-    printf 'aedil_server=%s\n' "$AEDIL_SERVER" > "$CONFIG"
+    printf 'hamelay_server=%s\n' "$HAMELAY_SERVER" > "$CONFIG"
   fi
 elif [ ! -f config.properties ]; then
   cp config.example.properties config.properties
@@ -44,6 +45,8 @@ esac
 prop() {
   local v
   v="$(grep -E "^[[:space:]]*$1[[:space:]]*=" "$CONFIG" | tail -1 | cut -d= -f2- || true)"
+  # hamelay: a config.properties written before the aedil -> Hamelay rename names the server aedil_server.
+  [ -n "$v" ] || [ "$1" != hamelay_server ] || v="$(grep -E "^[[:space:]]*aedil_server[[:space:]]*=" "$CONFIG" | tail -1 | cut -d= -f2- || true)"
   v="$(printf '%s' "$v" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr -d '"\\')"
   printf '%s' "${v:-$2}"
 }
@@ -101,10 +104,10 @@ lan_server() {   # lan_server <key>: checks it; the host of an http:// one joins
 }
 lan_server immich_server
 lan_server home_assistant_url
-lan_server aedil_server   # aedil: the home server's read-only device API (aedil/API-APPAREILS.md)
+lan_server hamelay_server   # hamelay: the home server's read-only device API (hamelay/API-APPAREILS.md)
 # Keys that would let another app on the TV into the user's own servers stay out of the APK: tools/send_key.py sends
 # them to the TV (Secrets).
-for key in immich_api_key home_assistant_token aedil_token; do
+for key in immich_api_key home_assistant_token hamelay_token aedil_token; do
   if [ -n "$(prop "$key" '')" ]; then
     echo "config.properties: $key isn't built into the app (any app on the TV could read it there)." >&2
     echo "Send it to the TV instead (python3 tools/send_key.py <TV IP> $key), then remove it here." >&2
@@ -138,7 +141,7 @@ final class Config {
     static final String IMMICH_SERVER = "$(prop immich_server '')";
     static final String HA_URL = "$(prop home_assistant_url '')";
     static final String HA_ENTITIES = "$(prop home_assistant_entities '')";
-    static final String AEDIL_SERVER = "$(prop aedil_server '')";   // empty: the aedil card shows sample data
+    static final String HAMELAY_SERVER = "$(prop hamelay_server '')";   // empty: the hamelay card shows sample data
     static final boolean HOME_ASSISTANT = $HA;   // home_assistant_url and _entities set: Home Settings shows its row
     static final boolean DISABLE_ASSISTANT = $ASSIST;
     static final boolean SHOW_CRYPTO = $CRYPTO;
